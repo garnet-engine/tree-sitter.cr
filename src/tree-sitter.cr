@@ -1,0 +1,6 @@
+require "./tree_sitter/lib_tree_sitter"
+require "./tree_sitter/node"
+require "./tree_sitter/tree"
+require "./tree_sitter/parser"
+require "./tree_sitter/query"
+require "./tree_sitter/highlighter"

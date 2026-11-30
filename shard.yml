@@ -1,0 +1,7 @@
+name: tree-sitter
+version: 0.1.0
+crystal: ">= 1.19.1"
+license: MIT
+description: Crystal bindings to tree-sitter with built-in Crystal and JSON grammars and Zed-style highlight queries
+scripts:
+  postinstall: make -C native
