@@ -33,3 +33,49 @@ jobs:
 
       - name: Run specs
         run: CRYSTAL_PATH="src:$(crystal env CRYSTAL_PATH)" crystal spec
+
+  windows:
+    # tree-sitter comes from vcpkg (preinstalled on the runner, binary cache
+    # kept between runs); the grammars build with MSVC from Git Bash's make.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.19.1
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install make
+        run: choco install make --no-progress -y
+
+      - uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-x64-windows-tree-sitter-${{ github.run_id }}
+          restore-keys: vcpkg-x64-windows-tree-sitter-
+
+      - name: Install tree-sitter with vcpkg
+        run: |
+          mkdir -p vcpkg-cache
+          vcpkg_root="$(cygpath -u "$VCPKG_INSTALLATION_ROOT")"
+          "$vcpkg_root/vcpkg" install tree-sitter --triplet x64-windows
+          installed="$vcpkg_root/installed/x64-windows"
+          echo "CRYSTAL_LIBRARY_PATH=$(crystal env CRYSTAL_LIBRARY_PATH);$(cygpath -w "$installed/lib")" >> "$GITHUB_ENV"
+          echo "$installed/bin" >> "$GITHUB_PATH"
+
+      - name: Install shards
+        run: shards install
+
+      - name: Build native library
+        run: make -C native -j4
+
+      - name: Run specs
+        run: CRYSTAL_PATH="src;$(crystal env CRYSTAL_PATH)" crystal spec

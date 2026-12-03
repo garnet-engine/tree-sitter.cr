@@ -11,3 +11,5 @@
 **/.DS_Store
 /native/*.a
 /native/**/*.o
+/native/*.lib
+/native/**/*.obj
