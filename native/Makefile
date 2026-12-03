@@ -12,6 +12,24 @@ OBJECTS = \
 	vendor/xml/xml/src/parser.o vendor/xml/xml/src/scanner.o \
 	vendor/bash/parser.o vendor/bash/scanner.o
 
+ifeq ($(OS),Windows_NT)
+# Crystal on Windows links with MSVC's link.exe and the dynamic CRT, so build
+# with cl.exe (from a Developer Command Prompt or vcvars). Options use the
+# dash form so MSYS make does not rewrite them as paths. Each grammar's own
+# directory is on the include path, as in the rules below.
+WIN_OBJECTS = $(OBJECTS:.o=.obj)
+
+all: garnet_tree_sitter_grammars.lib
+
+garnet_tree_sitter_grammars.lib: $(WIN_OBJECTS)
+	lib -nologo -OUT:$@ $^
+
+%.obj: %.c
+	cl -nologo -O2 -MD -std:c11 -utf-8 -W1 -I$(dir $<) -c $< -Fo$@
+
+clean:
+	rm -f $(WIN_OBJECTS) garnet_tree_sitter_grammars.lib
+else
 all: libgarnet_tree_sitter_grammars.a
 
 libgarnet_tree_sitter_grammars.a: $(OBJECTS)
@@ -43,5 +61,6 @@ vendor/bash/%.o: vendor/bash/%.c
 
 clean:
 	rm -f $(OBJECTS) libgarnet_tree_sitter_grammars.a
+endif
 
 .PHONY: all clean

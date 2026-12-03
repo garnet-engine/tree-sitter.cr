@@ -1,5 +1,9 @@
 @[Link("tree-sitter")]
-@[Link(ldflags: "#{__DIR__}/../../native/libgarnet_tree_sitter_grammars.a")]
+{% if flag?(:win32) %}
+  @[Link(ldflags: "#{__DIR__}/../../native/garnet_tree_sitter_grammars.lib")]
+{% else %}
+  @[Link(ldflags: "#{__DIR__}/../../native/libgarnet_tree_sitter_grammars.a")]
+{% end %}
 lib LibTreeSitter
   alias TSSymbol = UInt16
   alias TSFieldId = UInt16
@@ -12,10 +16,10 @@ lib LibTreeSitter
   type TSQueryCursor = Void
 
   enum TSInputEncoding : UInt32
-    UTF8   = 0
+    UTF8    = 0
     UTF16LE = 1
     UTF16BE = 2
-    Custom = 3
+    Custom  = 3
   end
 
   enum TSQueryPredicateStepType : UInt32
