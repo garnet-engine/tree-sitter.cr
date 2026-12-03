@@ -1,0 +1,3 @@
+# Check out LF everywhere: specs compare parsed source text, and the
+# highlight queries are embedded at compile time.
+* text=auto eol=lf
