@@ -149,4 +149,5 @@ lib LibTreeSitter
   fun language_yaml = tree_sitter_yaml : TSLanguage*
   fun language_xml = tree_sitter_xml : TSLanguage*
   fun language_bash = tree_sitter_bash : TSLanguage*
+  fun language_libgdx_atlas = tree_sitter_libgdx_atlas : TSLanguage*
 end

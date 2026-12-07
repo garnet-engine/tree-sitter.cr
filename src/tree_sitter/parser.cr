@@ -42,6 +42,10 @@ module TreeSitter
     def self.bash : Language
       new("bash", LibTreeSitter.language_bash)
     end
+
+    def self.libgdx_atlas : Language
+      new("libgdx_atlas", LibTreeSitter.language_libgdx_atlas)
+    end
   end
 
   class Parser

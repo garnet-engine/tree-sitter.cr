@@ -27,6 +27,7 @@ module TreeSitter
     YAML_HIGHLIGHTS            = {{ read_file("#{__DIR__}/../../queries/yaml/highlights.scm") }}
     XML_HIGHLIGHTS             = {{ read_file("#{__DIR__}/../../queries/xml/highlights.scm") }}
     BASH_HIGHLIGHTS            = {{ read_file("#{__DIR__}/../../queries/bash/highlights.scm") }}
+    LIBGDX_ATLAS_HIGHLIGHTS    = {{ read_file("#{__DIR__}/../../queries/libgdx_atlas/highlights.scm") }}
   end
 
   # Registry of tree-sitter language definitions (grammar + Zed-style `highlights.scm`).
@@ -102,6 +103,14 @@ module TreeSitter
         aliases: ["sh", "shell", "zsh"],
         language: Language.bash,
         highlights_scm: BuiltinQueries::BASH_HIGHLIGHTS
+      ))
+      register(LanguageDefinition.new(
+        id: "libgdx_atlas",
+        display_name: "Texture Atlas",
+        extensions: [".atlas", ".pack"],
+        aliases: ["atlas", "spine_atlas", "texture_atlas"],
+        language: Language.libgdx_atlas,
+        highlights_scm: BuiltinQueries::LIBGDX_ATLAS_HIGHLIGHTS
       ))
     end
 

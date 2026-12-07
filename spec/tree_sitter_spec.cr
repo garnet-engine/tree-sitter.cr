@@ -168,4 +168,39 @@ describe TreeSitter do
     bspans.any? { |s| s.capture == "function" }.should be_true
     bspans.any? { |s| s.capture == "comment" }.should be_true
   end
+
+  it "highlights libGDX and Spine texture atlas files" do
+    atlas_src = <<-ATLAS
+
+      koa.png
+      size: 72, 72
+      format: RGBA8888
+      filter: Nearest, Nearest
+      repeat: none
+      pma: false
+      body
+        rotate: false
+        xy: 0, 0
+        size: 72, 72
+        index: -1
+    ATLAS
+
+    atlas = TreeSitter::LanguageRegistry.default.for_path("assets/spine/koa.atlas").not_nil!
+    atlas.id.should eq("libgdx_atlas")
+    atlas.display_name.should eq("Texture Atlas")
+
+    tree = TreeSitter::Parser.new(atlas.language).parse(atlas_src)
+    tree.root_node.has_error?.should be_false
+
+    spans = TreeSitter::Highlighter.new(atlas).highlight_range(tree, atlas_src, 0, atlas_src.bytesize)
+    by_tok = spans.to_h { |span| {atlas_src.byte_slice(span.start_byte, span.end_byte - span.start_byte), span.capture} }
+    by_tok["koa.png"].should eq("string.special")
+    by_tok["body"].should eq("function")
+    by_tok["format"].should eq("property")
+    by_tok["RGBA8888"].should eq("type")
+    by_tok["Nearest"].should eq("type")
+    by_tok["none"].should eq("constant.builtin")
+    by_tok["false"].should eq("boolean")
+    by_tok["-1"].should eq("number")
+  end
 end

@@ -1,6 +1,6 @@
 # tree-sitter.cr
 
-Crystal bindings to [tree-sitter](https://tree-sitter.github.io/) with built-in grammars (Crystal, JSON, GLSL, Markdown, YAML, XML, Bash) and Zed-style highlight queries. Garnet's code editor uses it for syntax highlighting.
+Crystal bindings to [tree-sitter](https://tree-sitter.github.io/) with built-in grammars (Crystal, JSON, GLSL, Markdown, YAML, XML, Bash, libGDX/Spine Texture Atlas) and Zed-style highlight queries. Garnet's code editor uses it for syntax highlighting.
 
 ```crystal
 require "tree-sitter"

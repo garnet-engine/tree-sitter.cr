@@ -10,7 +10,8 @@ OBJECTS = \
 	vendor/markdown_inline/parser.o vendor/markdown_inline/scanner.o \
 	vendor/yaml/parser.o vendor/yaml/scanner.o \
 	vendor/xml/xml/src/parser.o vendor/xml/xml/src/scanner.o \
-	vendor/bash/parser.o vendor/bash/scanner.o
+	vendor/bash/parser.o vendor/bash/scanner.o \
+	vendor/libgdx_atlas/parser.o
 
 ifeq ($(OS),Windows_NT)
 # Crystal on Windows links with MSVC's link.exe and the dynamic CRT, so build
@@ -58,6 +59,9 @@ vendor/xml/xml/src/%.o: vendor/xml/xml/src/%.c
 
 vendor/bash/%.o: vendor/bash/%.c
 	$(CC) $(CFLAGS) -Ivendor/bash -c $< -o $@
+
+vendor/libgdx_atlas/%.o: vendor/libgdx_atlas/%.c
+	$(CC) $(CFLAGS) -Ivendor/libgdx_atlas -c $< -o $@
 
 clean:
 	rm -f $(OBJECTS) libgarnet_tree_sitter_grammars.a
