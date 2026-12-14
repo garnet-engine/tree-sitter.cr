@@ -13,6 +13,10 @@ if crystal
 end
 ```
 
+When highlighting an entire snippet, the highlighter walks the capture
+boundaries in byte order and compares only active captures. Nested highlights
+and injected languages use the same precedence rules as a visible editor range.
+
 ## Installation
 
 Add the shard:

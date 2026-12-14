@@ -83,6 +83,38 @@ describe TreeSitter do
     spans.any? { |s| s.capture == "constant.builtin" }.should be_true
   end
 
+  it "restores enclosing highlights and keeps precedence when capture edges coincide" do
+    source = %({"port": [1, 2], "sea": "藍"})
+    definition = TreeSitter::LanguageDefinition.new("nested", "Test", [".json"], TreeSitter::Language.json, <<-SCM)
+      (object) @object
+      (pair) @pair
+      (array) @array
+      (number) @number
+      (string) @string
+      (pair key: (string) @key)
+      SCM
+    tree = TreeSitter::Parser.new(definition.language).parse(source)
+    highlighter = TreeSitter::Highlighter.new(definition)
+    spans = highlighter.highlight_range(tree, source, 0, source.bytesize)
+    spans.map { |s| {source.byte_slice(s.start_byte, s.end_byte - s.start_byte), s.capture} }.should eq([
+      {"{", "object"}, {"\"port\"", "key"}, {": ", "pair"}, {"[", "array"}, {"1", "number"},
+      {", ", "array"}, {"2", "number"}, {"]", "array"}, {", ", "object"}, {"\"sea\"", "key"},
+      {": ", "pair"}, {"\"藍\"", "string"}, {"}", "object"},
+    ])
+    highlighter.highlight_range(tree, source, 1, 7).should eq([TreeSitter::HighlightSpan.new(1, 7, "key")])
+  end
+
+  it "coalesces adjacent equal captures and preserves gaps across a long single-line sample" do
+    source = "[" + Array.new(1200, "[1, 2]").join(", ") + "]"
+    definition = TreeSitter::LanguageRegistry.default["json"]
+    tree = TreeSitter::Parser.new(definition.language).parse(source)
+    spans = TreeSitter::Highlighter.new(definition).highlight_range(tree, source, 0, source.bytesize)
+    spans.count { |span| span.capture == "number" }.should eq(2400)
+    spans.first.should eq(TreeSitter::HighlightSpan.new(0, 2, "punctuation.bracket"))
+    spans.last.should eq(TreeSitter::HighlightSpan.new(source.bytesize - 2, source.bytesize, "punctuation.bracket"))
+    spans.join { |s| source.byte_slice(s.start_byte, s.end_byte - s.start_byte) }.should eq(source.delete(" "))
+  end
+
   it "highlights GLSL shaders with types, functions, qualifiers, and gl_* builtins" do
     source = <<-GLSL
       // Water depth helper

@@ -280,15 +280,23 @@ module TreeSitter
       points.sort!
       points.uniq!
 
+      # Sweep the byte boundaries. Only captures that overlap this segment
+      # can win, even when an injected language adds captures out of order.
+      captures.sort_by!(&.start_byte)
+      active = [] of RawCapture
+      cursor = 0
       result = [] of HighlightSpan
       (0...(points.size - 1)).each do |i|
         seg_start = points[i]
         seg_end = points[i + 1]
-        next if seg_end <= seg_start
+        active.reject! { |cap| cap.end_byte <= seg_start }
+        while cursor < captures.size && captures[cursor].start_byte == seg_start
+          active << captures[cursor]
+          cursor += 1
+        end
 
         best : RawCapture? = nil
-        captures.each do |cap|
-          next unless cap.start_byte <= seg_start && cap.end_byte >= seg_end
+        active.each do |cap|
           if current = best
             if better_capture?(cap, current)
               best = cap
